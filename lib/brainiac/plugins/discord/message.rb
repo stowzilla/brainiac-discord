@@ -386,7 +386,7 @@ module Brainiac
             paths = []
             agent_display = agent_display_name(agent_key) || agent_key.capitalize
 
-            attachments.each do |att|
+            attachments.each_with_index do |att, index|
               url = att["url"]
               filename = att["filename"]
               content_type = att["content_type"] || ""
@@ -394,7 +394,7 @@ module Brainiac
 
               temp_dir = File.join(Delivery::BRAINIAC_DIR_PATH, "tmp", "discord", "attachments")
               FileUtils.mkdir_p(temp_dir)
-              temp_path = File.join(temp_dir, "#{message_id}-#{filename}")
+              temp_path = File.join(temp_dir, "#{message_id}-#{index + 1}-#{File.basename(filename.to_s)}")
 
               begin
                 uri = URI(url)
