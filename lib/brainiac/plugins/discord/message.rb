@@ -709,7 +709,8 @@ module Brainiac
               session_key: session_key, supersede_key: supersede_key,
               attachment_paths: attachment_paths, timestamp: timestamp, response_dir: response_dir,
               profile: resolve_thread_profile(thread_map_key, clean_content),
-              explicit_model: explicit_model_tag?(clean_content, project_config, cli_provider_override: cli_provider_override)
+              explicit_model: explicit_model_tag?(clean_content, project_config, cli_provider_override: cli_provider_override),
+              title: clean_content
             )
           end
 
@@ -1088,7 +1089,7 @@ module Brainiac
                           work_dir:, prompt_file:, response_file:, meta_file:, model:, effort:,
                           actual_resume:, resolved:, project_config:,
                           session_key:, supersede_key:, attachment_paths:, timestamp:, response_dir:, profile: nil,
-                          explicit_model: nil)
+                          explicit_model: nil, title: nil)
             agent_config_name = agent_key.downcase.gsub(/[^a-z0-9-]/, "-")
             log_file = File.join(response_dir, "discord-agent-#{timestamp}-#{agent_key}-#{message_id}.log")
 
@@ -1158,7 +1159,7 @@ module Brainiac
                                                message_id: message_id, channel_id: channel_id,
                                                supersede_key: supersede_key,
                                                draft_files: [response_file, meta_file],
-                                               agent_name: agent_name)
+                                               agent_name: agent_name, title: title)
 
             monitor_agent(
               pid: pid, session_key: session_key, agent_name: agent_name,
