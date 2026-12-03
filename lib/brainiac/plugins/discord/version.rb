@@ -3,7 +3,7 @@
 module Brainiac
   module Plugins
     module Discord
-      VERSION = "0.0.28"
+      VERSION = "0.0.29"
     end
   end
 end
