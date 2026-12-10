@@ -605,7 +605,7 @@ module Brainiac
               lines << "GitHub: #{project_config["github_repo"]}" if project_config["github_repo"]
               lines << ""
               lines << "This is the project's source code directory. When asked to modify, inspect, or work on this project, " \
-                       "go directly to `#{repo_path}` — do NOT search for it."
+                       "go directly to `#{repo_path}` — there is no need to search for it."
               lines << ""
               lines << "### All registered projects"
               PROJECTS.each { |key, cfg| lines << "- **#{key}**: `#{cfg["repo_path"]}`" }
@@ -1317,14 +1317,14 @@ module Brainiac
           # and updates the memory file so the fresh session starts with accurate context.
           def build_memory_refresh_prompt(agent_name:, memory_file:, full_history:, card_id:)
             <<~PROMPT
-              You are #{agent_name}. Your ONLY job in this session is to update your memory file.
+              You are #{agent_name}. Your only job in this session is to update your memory file.
 
               ## Instructions
               1. Read your current memory file at `#{memory_file}` (it may be empty or outdated)
-              2. Review the COMPLETE thread conversation below
+              2. Review the complete thread conversation below
               3. Rewrite the memory file with an accurate, comprehensive summary that captures:
                  - The original topic/question that started the thread
-                 - ALL major topics discussed, decisions made, and direction changes
+                 - All major topics discussed, decisions made, and direction changes
                  - Current status of any implementation work
                  - Key file paths, branch names, PR URLs mentioned
                  - Open questions or next steps
@@ -1332,9 +1332,9 @@ module Brainiac
               4. Write the updated content to `#{memory_file}`
 
               ## Rules
-              - Do NOT produce any other output or write any other files
-              - Do NOT make code changes
-              - Do NOT create branches or commits
+              - Don't produce any other output or write any other files
+              - Don't make code changes
+              - Don't create branches or commits
               - Focus purely on creating an accurate memory summary
               - Keep it concise but complete — future sessions depend on this
               - Preserve any information from the existing memory that's still relevant
