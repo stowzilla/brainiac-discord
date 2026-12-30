@@ -1545,22 +1545,38 @@ module Brainiac
               end
               FileUtils.rm_f(meta_file)
             else
-              clean_output = log_content
-                             .gsub(/\e\[[0-9;]*[a-zA-Z]|\e\[\?[0-9;]*[a-zA-Z]/, "")
-                             .gsub(/\e\][^\a]*\a/, "")
-                             .delete("\r")
-                             .gsub(/^.*?(using tool:.*?)$/m, "")
-                             .gsub(/^.*?✓.*?$/m, "")
-                             .gsub(/^.*?▸.*?$/m, "")
-                             .gsub(/^.*?Loading\.\.\..*?$/m, "")
-                             .gsub(/^.*?Completed in.*?$/m, "")
-                             .strip
+              clean_output = clean_agent_log(log_content)
 
               if !clean_output.empty? && clean_output.length > 20
                 File.write(response_file, clean_output)
                 LOG.info "[Discord:#{agent_name}] Extracted response from log (#{clean_output.length} chars)" if defined?(LOG)
+              elsif exit_status.exitstatus&.zero?
+                # Clean exit with nothing to post: say so in the thread instead of leaving silence.
+                # Non-zero exits are already reported by notify_agent_crash or the ⚡ reaction.
+                LOG.warn "[Discord:#{agent_name}] Agent exited cleanly without a response for message #{message_id}" if defined?(LOG)
+                File.write(response_file, "_#{agent_name} finished without writing a response. Log: `#{log_file}`_")
               end
             end
+          end
+
+          # Reduce raw CLI output to the agent's final answer.
+          #
+          # The multi-line patterns rely on Ruby's /m (dot matches newline): each one deletes
+          # everything up to the end of the last marker line, keeping only what follows the
+          # final tool call. Trailers that come *after* the answer (kiro's "▸ Time: …" and
+          # "▸ Credits: …" lines) must be removed line by line first, or they wipe the answer too.
+          def clean_agent_log(log_content)
+            log_content
+              .gsub(/\e\[[0-9;]*[a-zA-Z]|\e\[\?[0-9;]*[a-zA-Z]/, "")
+              .gsub(/\e\][^\a]*\a/, "")
+              .delete("\r")
+              .gsub(/^[ \t]*▸ (?:Time|Credits):.*$/, "")
+              .gsub(/^.*?(using tool:.*?)$/m, "")
+              .gsub(/\A.*^\[(?:tool|sandbox)\] [^\n]*$/m, "")
+              .gsub(/^.*?✓.*?$/m, "")
+              .gsub(/^.*?Loading\.\.\..*?$/m, "")
+              .gsub(/^.*?Completed in.*?$/m, "")
+              .strip
           end
 
           # Detect transient CLI errors that don't warrant a full crash notification.
